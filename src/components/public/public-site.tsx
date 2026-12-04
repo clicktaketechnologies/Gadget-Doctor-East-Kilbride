@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { Header } from "./header";
 import { Footer } from "./footer";
 import { Hero } from "./hero";
+import { VersionSync } from "./version-sync";
 import { FeaturedServices } from "./featured-services";
 import { ServicesSection } from "./services-section";
 import { ServiceDetail } from "./service-detail";
@@ -578,6 +579,7 @@ export function PublicSite() {
       </main>
       <Footer />
       <BookingModal />
+      <VersionSync />
     </div>
   );
 }

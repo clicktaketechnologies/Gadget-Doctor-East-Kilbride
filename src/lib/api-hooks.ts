@@ -29,6 +29,13 @@ import type {
   SendEmailInput,
   SentEmail,
   TrackResult,
+  SystemVersionInfo,
+  ReleaseWithSnapshot,
+  SnapshotResult,
+  PreviewResult,
+  RollbackResult,
+  VersionDiff,
+  CreateReleaseInput,
 } from "@/lib/types";
 
 // When the public frontend is statically hosted on Firebase, all API calls
@@ -499,4 +506,178 @@ export function useChangePassword() {
     },
   });
 }
+
+// ---------- System Version & Releases ----------
+export function useSystemVersion() {
+  return useQuery<SystemVersionInfo>({
+    queryKey: ["system-version"],
+    queryFn: () => api("/api/system/version"),
+    staleTime: 30_000,
+    refetchOnMount: true,
+  });
+}
+
+export function useSystemReleases() {
+  return useQuery<ReleaseWithSnapshot[]>({
+    queryKey: ["system-releases"],
+    queryFn: () => api("/api/system/releases"),
+    refetchOnMount: true,
+  });
+}
+
+export function useRelease(id: string | null) {
+  return useQuery<ReleaseWithSnapshot>({
+    queryKey: ["system-release", id],
+    queryFn: () => api(`/api/system/releases/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useCreateRelease() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (input: CreateReleaseInput) =>
+      api<ReleaseWithSnapshot>("/api/system/releases", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: (rel) => {
+      qc.invalidateQueries({ queryKey: ["system-releases"] });
+      qc.invalidateQueries({ queryKey: ["system-version"] });
+      toast({
+        title: "Release published",
+        description: `${rel.version} · ${rel.releaseTitle}`,
+      });
+    },
+    onError: (e: Error) => {
+      toast({
+        title: "Failed to publish release",
+        description: e.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
+export function useCreateSnapshot() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (input: { version?: string; snapshotType?: string }) =>
+      api<SnapshotResult>("/api/system/snapshot", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["system-releases"] });
+      qc.invalidateQueries({ queryKey: ["system-version"] });
+      const sizeKb = Math.max(1, Math.round(res.fileSize / 1024));
+      toast({
+        title: "Snapshot created",
+        description: `${res.tableCount} tables · ${res.recordCount.toLocaleString()} records · ${sizeKb} KB`,
+      });
+    },
+    onError: (e: Error) => {
+      toast({
+        title: "Snapshot failed",
+        description: e.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
+export function usePreview() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (input: { action: "enter" | "exit"; version?: string }) =>
+      api<PreviewResult>("/api/system/preview", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: (res, vars) => {
+      qc.invalidateQueries({ queryKey: ["system-version"] });
+      qc.invalidateQueries({ queryKey: ["system-releases"] });
+      if (vars.action === "enter") {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem("preview_version", res.version);
+        }
+        toast({
+          title: "Preview mode enabled",
+          description: `Now viewing ${res.version} (read-only snapshot).`,
+        });
+      } else {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("preview_version");
+        }
+        toast({
+          title: "Exited preview mode",
+          description: "Returned to the live version.",
+        });
+      }
+    },
+    onError: (e: Error) => {
+      toast({
+        title: "Preview action failed",
+        description: e.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
+export function useRollback() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: (input: { version: string }) =>
+      api<RollbackResult>("/api/system/rollback", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: (res, vars) => {
+      qc.invalidateQueries({ queryKey: ["system-releases"] });
+      qc.invalidateQueries({ queryKey: ["system-version"] });
+      if (typeof window !== "undefined") {
+        window.sessionStorage.removeItem("preview_version");
+      }
+      if (res.success) {
+        toast({
+          title: `Rolled back to ${vars.version}`,
+          description: `Restored ${res.restoredRecords.toLocaleString()} records across ${res.restoredTables.length} tables.`,
+        });
+      } else {
+        toast({
+          title: "Rollback completed with errors",
+          description: res.errors.join("; ") || "Some tables could not be restored.",
+          variant: "destructive",
+        });
+      }
+    },
+    onError: (e: Error) => {
+      toast({
+        title: "Rollback failed",
+        description: e.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
+export function useVersionDiff(fromVersion: string | null, compareVersion?: string) {
+  return useQuery<VersionDiff>({
+    queryKey: ["system-diff", fromVersion, compareVersion],
+    queryFn: () => {
+      const qs = compareVersion
+        ? `?compareVersion=${encodeURIComponent(compareVersion)}`
+        : "";
+      return api(`/api/system/diff/${encodeURIComponent(fromVersion || "")}${qs}`);
+    },
+    enabled: !!fromVersion,
+    retry: false,
+  });
+}
+
 

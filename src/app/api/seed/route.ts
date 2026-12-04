@@ -289,6 +289,35 @@ export async function POST(req: NextRequest) {
     });
   }
 
+  // 9. Initial system release (v1.0.0)
+  const existingRelease = await db.systemRelease.findFirst({
+    where: { version: "v1.0.0" },
+  });
+  if (!existingRelease) {
+    await db.systemRelease.create({
+      data: {
+        version: "v1.0.0",
+        schemaVersion: 1,
+        releaseTitle: "Initial Release",
+        releaseType: "major",
+        newFeatures: JSON.stringify([
+          "Full repair shop website with 10 service categories",
+          "Online booking system with ticket tracking (GD-XXXX)",
+          "Admin dashboard with 13 modules (incl. Versions & Releases)",
+          "Blog CMS with markdown editor",
+          "Doorstep collection service",
+          "Customer reviews system",
+          "SMTP email integration",
+        ]),
+        bugFixes: JSON.stringify([]),
+        breakingChanges: JSON.stringify([]),
+        isActive: true,
+        status: "deployed",
+        deployedBy: "System",
+      },
+    });
+  }
+
   return setCorsHeaders(req, NextResponse.json({ ok: true }));
   } catch (err) {
     // Return the actual error so we can debug database connection issues

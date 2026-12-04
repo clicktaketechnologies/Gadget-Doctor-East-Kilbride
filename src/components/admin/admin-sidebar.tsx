@@ -15,6 +15,7 @@ import {
   UserCog,
   UserPlus,
   Code2,
+  GitBranch,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "email", label: "Email", icon: Mail },
   { id: "custom-code", label: "Custom Code", icon: Code2 },
   { id: "settings", label: "Settings", icon: UserCog },
+  { id: "versions", label: "Versions & Releases", icon: GitBranch },
 ];
 
 interface AdminSidebarProps {

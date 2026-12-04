@@ -17,6 +17,7 @@ import { PagesEditor } from "./pages-editor";
 import { EmailSettings } from "./email-settings";
 import { CustomCodeManager } from "./custom-code-manager";
 import { AdminSettings } from "./admin-settings";
+import { VersionsManager } from "./versions-manager";
 
 export function AdminPanel() {
   const adminToken = useAppStore((s) => s.adminToken);
@@ -69,6 +70,7 @@ export function AdminPanel() {
           {adminModule === "email" && <EmailSettings />}
           {adminModule === "custom-code" && <CustomCodeManager />}
           {adminModule === "settings" && <AdminSettings />}
+          {adminModule === "versions" && <VersionsManager />}
         </main>
       </div>
     </div>

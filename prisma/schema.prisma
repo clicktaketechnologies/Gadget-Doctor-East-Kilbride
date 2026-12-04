@@ -153,3 +153,60 @@ model SentEmail {
   relatedBookingId String?
   createdAt  DateTime @default(now())
 }
+
+// ─── Version Control & Release Registry ───────────────────────────────
+// Stores every version release with changelog, snapshot reference, and
+// deployment metadata. Supports preview mode, rollback, and diff views.
+model SystemRelease {
+  id                String   @id @default(cuid())
+  version           String   @unique             // e.g. "v1.0.0" (SemVer)
+  schemaVersion     Int                          // integer schema version
+  releaseTitle      String
+  releaseType       String   @default("patch")   // major | minor | patch | hotfix
+  newFeatures       String   @default("[]")      // JSON array of strings/objects
+  bugFixes          String   @default("[]")      // JSON array of strings/objects
+  breakingChanges   String   @default("[]")      // JSON array (optional)
+  snapshotPath      String?                      // ref to snapshot file (data/snapshots/{version}.json)
+  backupDataRef     String?                      // alternative backup reference (Cloudinary/S3 URL)
+  gitCommitOrBuild  String?                      // git commit hash or build tag
+  isActive          Boolean  @default(false)     // currently active live version
+  status            String   @default("deployed") // deployed | rolled_back | archived
+  deployedBy        String   @default("System")  // Admin name
+  deployedAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+
+  @@index([isActive])
+  @@index([status])
+}
+
+// Stores data snapshots taken before migrations or manually by admin.
+// Each snapshot is a full JSON export of all DB tables at a point in time.
+model SystemSnapshot {
+  id           String   @id @default(cuid())
+  version      String                      // the version this snapshot belongs to
+  releaseId    String?                     // FK to SystemRelease (optional)
+  snapshotType String   @default("pre-migration") // pre-migration | manual | pre-rollback
+  filePath     String                      // path to the JSON snapshot file
+  fileSize     Int      @default(0)        // bytes
+  tableCount   Int      @default(0)        // number of tables exported
+  recordCount  Int      @default(0)        // total records across all tables
+  createdBy    String   @default("System")
+  createdAt    DateTime @default(now())
+
+  @@index([version])
+  @@index([releaseId])
+}
+
+// Tracks migration execution history (for audit / debugging).
+model MigrationLog {
+  id           String   @id @default(cuid())
+  fromVersion  Int
+  toVersion    Int
+  status       String   @default("success") // success | failed | skipped
+  duration     Int      @default(0)          // ms
+  error        String?
+  executedBy   String   @default("auto")
+  executedAt   DateTime @default(now())
+
+  @@index([fromVersion, toVersion])
+}

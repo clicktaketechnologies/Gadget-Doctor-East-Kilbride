@@ -20,7 +20,8 @@ export type AdminModule =
   | "pages"
   | "email"
   | "custom-code"
-  | "settings";
+  | "settings"
+  | "versions";
 
 interface AppState {
   view: AppView;

@@ -317,6 +317,83 @@ export interface SentEmail {
   createdAt: string;
 }
 
+// ---- System Version & Releases ----
+export type ReleaseType = "major" | "minor" | "patch" | "hotfix";
+export type ReleaseStatus = "active" | "superseded" | "rolled-back" | "draft";
+
+export interface ReleaseSnapshot {
+  filePath: string;
+  fileSize: number;
+  recordCount: number;
+}
+
+export interface ReleaseWithSnapshot {
+  id: string;
+  version: string;
+  schemaVersion: string;
+  releaseTitle: string;
+  releaseType: ReleaseType;
+  newFeatures: string[];
+  bugFixes: string[];
+  breakingChanges: string[];
+  snapshotPath: string | null;
+  gitCommitOrBuild: string | null;
+  isActive: boolean;
+  status: ReleaseStatus;
+  deployedBy: string | null;
+  deployedAt: string | null;
+  createdAt: string;
+  snapshot: ReleaseSnapshot | null;
+}
+
+export interface SystemVersionInfo {
+  appVersion: string;
+  schemaVersion: string;
+  appName: string;
+  buildId: string | null;
+  activeRelease: ReleaseWithSnapshot | null;
+}
+
+export interface SnapshotResult {
+  filePath: string;
+  fileSize: number;
+  tableCount: number;
+  recordCount: number;
+}
+
+export interface PreviewResult {
+  previewing: boolean;
+  version: string;
+  snapshot: unknown | null;
+}
+
+export interface RollbackResult {
+  success: boolean;
+  restoredTables: string[];
+  restoredRecords: number;
+  errors: string[];
+}
+
+export interface VersionDiff {
+  fromVersion: string;
+  toVersion: string;
+  featuresAdded: string[];
+  featuresRemoved: string[];
+  fixesAdded: string[];
+  fixesRemoved: string[];
+  schemaVersionChanged: boolean;
+}
+
+export interface CreateReleaseInput {
+  version: string;
+  releaseTitle: string;
+  releaseType: ReleaseType;
+  newFeatures: string[];
+  bugFixes: string[];
+  breakingChanges?: string[];
+  gitCommitOrBuild?: string;
+}
+
 // ---- Ticket tracking ----
 export interface TrackResult {
   ticketId: string;
