@@ -22,7 +22,11 @@ export interface Migration {
   from: number;
   to: number;
   name: string;
-  run: (tx: typeof db) => Promise<void>;
+  // The tx client is a subset of PrismaClient (excludes $connect etc.)
+  // We accept a permissive type so both db and tx work.
+  run: (tx: {
+    booking: { updateMany: (args: { where: unknown; data: unknown }) => Promise<unknown> };
+  }) => Promise<void>;
 }
 
 // ─── Migration: v1 → v2 ─────────────────────────────────────────────

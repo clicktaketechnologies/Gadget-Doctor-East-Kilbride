@@ -79,7 +79,8 @@ export class MigrationManager {
         const start = Date.now();
         try {
           await db.$transaction(async (tx) => {
-            await migration.run(tx);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await migration.run(tx as any);
           });
 
           await db.migrationLog.create({
