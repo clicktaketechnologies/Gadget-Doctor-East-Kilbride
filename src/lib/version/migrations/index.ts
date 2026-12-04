@@ -22,11 +22,8 @@ export interface Migration {
   from: number;
   to: number;
   name: string;
-  // The tx client is a subset of PrismaClient (excludes $connect etc.)
-  // We accept a permissive type so both db and tx work.
-  run: (tx: {
-    booking: { updateMany: (args: { where: unknown; data: unknown }) => Promise<unknown> };
-  }) => Promise<void>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  run: (tx: any) => Promise<void>;
 }
 
 // ─── Migration: v1 → v2 ─────────────────────────────────────────────
