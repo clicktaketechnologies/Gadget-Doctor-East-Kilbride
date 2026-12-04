@@ -698,3 +698,65 @@ Stage Summary:
 - New services: GHD Repair (5 sub-services) + Hair Dryer Repair (5 sub-services) — categories, device models, seed data, sitemap, llms.txt all updated.
 - New page: /terms — full T&C page with 10 sections, linked from footer.
 - BLOCKER: Firebase deploy auth failed (service account key needs regeneration). User action required — see instructions in the response.
+
+---
+Task ID: 22 (Enterprise Version Control, Migration & Snapshot System)
+Agent: Main (Principal Full-Stack Architect) + 2 subagents (API routes, Admin UI)
+Task: Design and implement a complete Version Control, Safe Data Migration, Release Changelog, Snapshot Backup, and Version Switching System across all modules + a dedicated Versions & Releases admin page.
+
+Work Log:
+- DATABASE: 3 new Prisma models added to schema.prisma:
+  - SystemRelease (version registry: SemVer, schema_version, release_type, newFeatures/bugFixes/breakingChanges JSON, snapshotPath, gitCommitOrBuild, isActive, status, deployedBy, deployedAt)
+  - SystemSnapshot (version, releaseId, snapshotType, filePath, fileSize, tableCount, recordCount, createdBy)
+  - MigrationLog (fromVersion, toVersion, status, duration, error, executedBy)
+
+- BACKEND (src/lib/version/):
+  - config.ts: APP_VERSION="v1.1.0", SCHEMA_VERSION=2, SNAPSHOT_DIR (persistent — /opt/render/project/src/data/snapshots on Render, ./data/snapshots locally)
+  - migration-manager.ts: MigrationManager singleton, runs on /api/system/version boot. Expand-and-contract: never deletes/renames columns, only adds with safe defaults. Pre-migration snapshot taken automatically. Each migration transaction-wrapped + logged to MigrationLog.
+  - migrations/index.ts: registry of sequential migrations (v1→v2 example). getPendingMigrations(currentVersion, targetVersion).
+  - snapshot-manager.ts: createSnapshot (exports all 13 DB tables to JSON, stores in persistent dir, creates SystemSnapshot DB record). readSnapshot, getSnapshotByVersion, listSnapshots, restoreSnapshot (deleteMany+createMany per table), getDownloadPath.
+  - release-manager.ts: getActiveRelease, listReleases, getRelease, createRelease (auto-snapshot + deactivate others + activate new), rollbackToVersion (pre-rollback safety snapshot + restore + update statuses), diffReleases (features/fixes added/removed, schema version change).
+
+- API ROUTES (9 endpoints under /api/system/):
+  - GET /version (PUBLIC) — current version + active release + runs pending migrations
+  - GET+POST /releases (admin) — list + create
+  - GET /releases/[id] (admin) — single release
+  - POST /snapshot (admin) — manual snapshot
+  - GET /snapshot/[version] (admin) — download JSON
+  - POST /preview (admin) — enter/exit read-only preview mode
+  - POST /rollback (admin) — safe rollback with pre-rollback snapshot
+  - GET /diff/[version]?compareVersion= (admin) — version comparison
+
+- ADMIN PANEL (13th module: "Versions & Releases"):
+  - versions-manager.tsx: hero card (active version + snapshot button), publish modal, version history timeline
+  - release-form-dialog.tsx: publish new version with dynamic feature/fix/breaking-change bullet lists + SemVer type selector
+  - version-card.tsx: timeline card with type-colored badges, preview/download/diff/rollback actions
+  - version-diff-view.tsx: two-column added/removed comparison modal
+  - version-preview-banner.tsx: amber "Previewing vX.X.X" banner with exit button
+  - snapshot-button.tsx: reusable manual snapshot button
+  - 8 TanStack Query hooks in api-hooks.ts (useSystemVersion, useSystemReleases, useRelease, useCreateRelease, useCreateSnapshot, usePreview, useRollback, useVersionDiff)
+  - 9 types in types.ts (ReleaseWithSnapshot, SystemVersionInfo, SnapshotResult, PreviewResult, RollbackResult, VersionDiff, CreateReleaseInput, etc.)
+
+- FRONTEND VERSION SYNC:
+  - version-sync.tsx: on boot, checks /api/system/version. If server version != localStorage, clears stale SW caches (preserves auth tokens in gd-app-store), shows "New Update Available" modal with features + fixes, reloads on confirmation.
+  - Mounted in public-site.tsx.
+
+- INTEGRATION:
+  - store.ts: "versions" added to AdminModule type (13th module)
+  - admin-sidebar.tsx: "Versions & Releases" nav item (GitBranch icon)
+  - admin-panel.tsx: VersionsManager route wired in
+  - seed/route.ts: initial v1.0.0 release seeded with 7 features
+  - data/snapshots/.gitkeep: persistent snapshot directory
+
+- SECURITY: all release/snapshot/preview/rollback/diff routes require admin Bearer token (isAdminAuthorized). Version route is public (no auth).
+
+- tsc: ALL CLEAN (0 errors in version system files). lint: clean (only pre-existing custom-code-manager error).
+
+DEPLOY STATUS:
+- Code committed locally (5fdfba1, 0c022fa). NOT pushed — GitHub token ghp_U1Uud... has expired ("Invalid username or token"). User needs to provide a fresh token.
+- Prisma schema needs db push on the production PostgreSQL (Render startCommand runs `npx prisma db push` which will create the 3 new tables).
+
+Stage Summary:
+- Complete enterprise version control system built across database (3 models), backend (5 manager classes + 9 API routes), admin UI (6 components + 8 hooks), and frontend (version sync + cache clear).
+- Features: zero-data-loss migrations (expand-and-contract), automated pre-migration snapshots, version history timeline with changelog, read-only time-travel preview mode, safe rollback with safety backup, diff/compare view, download snapshots, frontend "What's New" toast on version change.
+- Ready to push once the GitHub token is refreshed.
