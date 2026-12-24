@@ -590,7 +590,7 @@ Work Log:
 - Verified all 3 platforms are LIVE with the latest code (commit 9fcb9c4 — orphan-pages fix):
   - GitHub: clicktaketechnologies/Gadget-Doctor-East-Kilbride, main branch at 9fcb9c4. Reset local to match remote (discarded a noise auto-commit 391f230 that only had file-permission changes + worklog).
   - Firebase Hosting: GitHub Actions auto-deploy SUCCEEDED. Live at https://www.gadgetdoctorls.co.uk/. Verified: /services title = "Repair Services in East Kilbride | Gadget Doctor East Kilbride" (C2 fix), canonical = https://www.gadgetdoctorls.co.uk/services (C1 fix), home page has 14 unique internal <a href> links (orphan fix), /favicon.ico 302→logo (N1 fix).
-  - Render backend: auto-deployed from GitHub. Live at https://gadget-doctor-east-kilbride.onrender.com/. Verified: admin login API returns token, /api/services returns 38 services, /api/branding returns "Gadget Doctor East Kilbride". (Track GD-1000 returned 500 — likely a missing sample booking in the production Supabase DB, not a code issue.)
+  - Render backend: auto-deployed from GitHub. Live at https://gadget-doctor-east-kilbride-m9fs.onrender.com/. Verified: admin login API returns token, /api/services returns 38 services, /api/branding returns "Gadget Doctor East Kilbride". (Track GD-1000 returned 500 — likely a missing sample booking in the production Supabase DB, not a code issue.)
 - CACHE AUDIT — checked every layer for blockers:
   1. Firebase HTML cache: Cache-Control: public, max-age=0, must-revalidate — always revalidated. NO BLOCKER.
   2. Firebase SEO files (sitemap.xml, robots.txt, llms.txt, rss.xml, manifest.json): inherit max-age=0, must-revalidate from the /** catch-all header rule. NO BLOCKER.

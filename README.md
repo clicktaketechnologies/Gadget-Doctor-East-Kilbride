@@ -41,7 +41,7 @@
 | URL | What | Platform |
 |-----|------|----------|
 | **https://gadgetdoctorls.web.app/** | Public website (static export) | Firebase Hosting (free) |
-| **https://gadget-doctor-east-kilbride.onrender.com/** | Backend API + Admin dashboard | Render |
+| **https://gadget-doctor-east-kilbride-m9fs.onrender.com/** | Backend API + Admin dashboard | Render |
 | **https://gadgetdoctorls.web.app/admin** | Admin (redirects to Render) | Firebase → Render |
 | **Database** | PostgreSQL | Supabase |
 | **Analytics** | Visitor tracking | Firebase Analytics (gadgetdoctorls project) |
@@ -137,7 +137,7 @@ The public site is statically exported and hosted on Firebase Hosting (free). Th
           ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  RENDER (Docker) — Backend + Admin                          │
-│  https://gadget-doctor-east-kilbride.onrender.com           │
+│  https://gadget-doctor-east-kilbride-m9fs.onrender.com           │
 │    ├── /api/*     → all API routes (bookings, services,     │
 │    │                reviews, blog, branding, email, etc.)   │
 │    └── /admin     → admin dashboard (server-rendered)       │
@@ -229,7 +229,7 @@ DIRECT_DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@db.YOUR_PROJECT_REF.supa
 # (already hardcoded with defaults in src/lib/firebase.ts)
 
 # ── Firebase static export build ──
-# NEXT_PUBLIC_API_BASE_URL=https://gadget-doctor-east-kilbride.onrender.com
+# NEXT_PUBLIC_API_BASE_URL=https://gadget-doctor-east-kilbride-m9fs.onrender.com
 # (set automatically by the build:firebase script)
 ```
 
@@ -279,7 +279,7 @@ The seed creates:
 
 ## Admin Access
 
-- **URL**: `http://localhost:3000/admin` (or `https://gadget-doctor-east-kilbride.onrender.com/admin` in production)
+- **URL**: `http://localhost:3000/admin` (or `https://gadget-doctor-east-kilbride-m9fs.onrender.com/admin` in production)
 - **Email**: `admin@gadgetdoctor.co.uk`
 - **Password**: `admin123`
 
@@ -318,7 +318,7 @@ The project is already deployed and live:
 | Component | Platform | URL |
 |-----------|----------|-----|
 | Public frontend | Firebase Hosting (free) | https://gadgetdoctorls.web.app |
-| Backend + Admin | Render (Docker) | https://gadget-doctor-east-kilbride.onrender.com |
+| Backend + Admin | Render (Docker) | https://gadget-doctor-east-kilbride-m9fs.onrender.com |
 | Database | Supabase (PostgreSQL) | db.dfjccrdjqhphfplhsypp.supabase.co |
 | Analytics | Firebase Analytics | gadgetdoctorls project |
 | CI/CD | GitHub Actions | Auto-deploys on push to main |

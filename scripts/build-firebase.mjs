@@ -32,7 +32,8 @@ try {
   const buildEnv = {
     ...process.env,
     BUILD_TARGET: "firebase",
-    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || "https://gadget-doctor-east-kilbride.onrender.com",
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || "https://gadget-doctor-east-kilbride-m9fs.onrender.com",
+    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || "https://gadget-doctor-east-kilbride-m9fs.onrender.com",
   };
   execSync("next build", {
     stdio: "inherit",

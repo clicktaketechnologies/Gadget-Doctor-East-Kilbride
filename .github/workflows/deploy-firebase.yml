@@ -37,7 +37,8 @@ jobs:
         run: npm run build:firebase
         env:
           BUILD_TARGET: firebase
-          NEXT_PUBLIC_API_BASE_URL: https://gadget-doctor-east-kilbride.onrender.com
+          NEXT_PUBLIC_API_URL: https://gadget-doctor-east-kilbride-m9fs.onrender.com
+          NEXT_PUBLIC_API_BASE_URL: https://gadget-doctor-east-kilbride-m9fs.onrender.com
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0.9.0

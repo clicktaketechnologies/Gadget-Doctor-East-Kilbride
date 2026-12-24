@@ -41,28 +41,15 @@ import type {
 // When the public frontend is statically hosted on Firebase, all API calls
 // go to the Render backend. When running on the same origin (Render dev/prod),
 // API_BASE is empty so calls use relative URLs.
-// Hardcoded fallback ensures it works even if the env var isn't baked in
-// during the static export build.
-const RENDER_API_URL = "https://gadget-doctor-east-kilbride.onrender.com";
+// The URL is resolved via src/lib/api-url.ts (centralized resolver) with
+// priority: NEXT_PUBLIC_API_URL → NEXT_PUBLIC_API_BASE_URL → RENDER_EXTERNAL_URL
+// → fallback (https://gadget-doctor-east-kilbride-m9fs.onrender.com).
+import { resolveApiBaseUrl } from "@/lib/api-url";
 
 // Called PER REQUEST (not at module load) so it works correctly on both
 // server-side (static export) and client-side (browser).
 function getApiBase(): string {
-  // If the env var is baked in at build time, use it
-  if (process.env.NEXT_PUBLIC_API_BASE_URL) {
-    return process.env.NEXT_PUBLIC_API_BASE_URL;
-  }
-  // Server-side (SSR / static export): no window — use empty (relative)
-  if (typeof window === "undefined") {
-    return "";
-  }
-  // Client-side: check the hostname
-  const host = window.location.hostname;
-  if (host.includes("onrender.com")) {
-    return ""; // same origin — relative URLs
-  }
-  // We're on Firebase (*.web.app) or a custom domain — use the Render API
-  return RENDER_API_URL;
+  return resolveApiBaseUrl();
 }
 
 async function api<T>(

@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 import AdminPanel from "@/components/admin/admin-panel";
-
-const RENDER_URL = "https://gadget-doctor-east-kilbride.onrender.com/admin";
+import { resolveAdminUrl } from "@/lib/api-url";
 
 export default function AdminPage() {
   useEffect(() => {
@@ -16,7 +15,7 @@ export default function AdminPage() {
       host.includes("firebaseapp.com") ||
       host.includes("gadgetdoctorls.co.uk")
     ) {
-      window.location.replace(RENDER_URL);
+      window.location.replace(resolveAdminUrl());
     }
   }, []);
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-
-const RENDER_URL = "https://gadget-doctor-east-kilbride.onrender.com/admin";
+import { resolveAdminUrl } from "@/lib/api-url";
 
 export default function SuperAdminPage() {
   useEffect(() => {
@@ -15,7 +14,7 @@ export default function SuperAdminPage() {
       host.includes("gadgetdoctorls.co.uk") ||
       host.includes("onrender.com")
     ) {
-      window.location.replace(RENDER_URL);
+      window.location.replace(resolveAdminUrl());
     }
   }, []);
 

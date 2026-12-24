@@ -124,7 +124,7 @@ export function AdminLogin() {
                 </div>
                 {"Failed to fetch" === login.error?.message && (
                   <a
-                    href="https://gadget-doctor-east-kilbride.onrender.com/admin"
+                    href="https://gadget-doctor-east-kilbride-m9fs.onrender.com/admin"
                     className="text-xs font-medium text-primary hover:underline"
                   >
                     → Click here to access the admin dashboard directly
